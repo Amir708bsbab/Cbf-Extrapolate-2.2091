@@ -1,12 +1,16 @@
 cmake_minimum_required(VERSION 3.21)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-if ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
+
+# Only set OSX architectures for Apple platforms
+if (IOS)
     set(CMAKE_OSX_ARCHITECTURES "arm64")
-else()
+elseif(APPLE AND NOT ANDROID)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
 endif()
+
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(CBFExtrapolate VERSION 1.0.0)
@@ -16,6 +20,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 
 # Set up the mod binary
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
+
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 
 if (NOT DEFINED ENV{GEODE_SDK})
