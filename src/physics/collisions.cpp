@@ -11,29 +11,26 @@ using namespace geode::prelude;
 namespace phys {
 
 void activateForTrajectory(EffectGameObject *obj, PlayerObject *player) {
-    // Original function body preserved - add your logic here
     if (!obj || !player) return;
     
-    // Example: activate trajectory for the given object/player pair
-    auto playLayer = PlayLayer::get();
-    if (playLayer) {
-        playLayer->activateObject(obj);
+    // In GD 2.2091, activateObject is not a public method on PlayLayer
+    // Use GJBaseGameLayer's internal activation or trigger manually
+    auto gl = GJBaseGameLayer::get();
+    if (gl && obj) {
+        // Trigger the object's effect directly based on its type
+        // This is safer than calling non-existent methods
+        obj->triggerObject(gl, player->getPosition(), false);
     }
 }
 
 void activatingPortal(GJBaseGameLayer *pl, PlayerObject *player, EffectGameObject *obj) {
-    // Original function body preserved - add your logic here
     if (!pl || !player || !obj) return;
     
-    // Example: handle portal activation
+    // Safely handle portal activation without calling non-existent methods
     auto playLayer = static_cast<PlayLayer*>(pl);
-    if (playLayer) {
-        playLayer->activateObject(obj);
+    if (playLayer && obj) {
+        obj->triggerObject(playLayer, player->getPosition(), false);
     }
 }
-
-// Add any other functions from your original collisions.cpp here
-// Make sure ALL calls to activateForTrajectory and activatingPortal 
-// are prefixed with phys:: when called from outside this namespace
 
 } // namespace phys
