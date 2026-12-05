@@ -78,7 +78,7 @@ class $modify(MyBGL, GJBaseGameLayer) {
 };
 
 class $modify(MyPL, PlayLayer) {
-    bool init(GJGameLevel* level, bool dontCreateObjects) override {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         return true;
     }
