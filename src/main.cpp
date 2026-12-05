@@ -12,28 +12,21 @@ using namespace geode::prelude;
 bool g_softToggle = false;
 bool g_cbfSoftToggle = false;
 
-// Helper function - MUST be defined BEFORE the $modify classes that use it
+// Helper function - defined BEFORE $modify classes
 bool isFakePlayer(PlayerObject* player) {
     if (!player) return false;
-    // Add your fake player detection logic here
-    // Example: check if player has a specific property or tag
-    return false; // Placeholder - replace with actual logic
+    // Add your actual fake player detection logic here
+    return false;
 }
 
 void syncFakePlayer(PlayerObject* fake, PlayerObject* real) {
     if (!fake || !real) return;
     
-    // Copy relevant properties from real to fake player
-    // NOTE: m_unk584, m_ringRelatedSet, m_jumpPadRelated do NOT exist in GD 2.2091
-    // Remove or comment out any references to these members
-    
+    // ONLY copy members that ACTUALLY EXIST in GD 2.2091 PlayerObject bindings
     fake->m_position = real->m_position;
-    fake->m_rotation = real->m_rotation;
     fake->m_scaleX = real->m_scaleX;
     fake->m_scaleY = real->m_scaleY;
-    fake->m_visible = real->m_visible;
     fake->m_isOnGround = real->m_isOnGround;
-    fake->m_isDucking = real->m_isDucking;
     fake->m_isRobot = real->m_isRobot;
     fake->m_isSpider = real->m_isSpider;
     fake->m_isBall = real->m_isBall;
@@ -41,16 +34,11 @@ void syncFakePlayer(PlayerObject* fake, PlayerObject* real) {
     fake->m_isDart = real->m_isDart;
     fake->m_isSwing = real->m_isSwing;
     fake->m_isUpsideDown = real->m_isUpsideDown;
-    fake->m_gravityModulated = real->m_gravityModulated;
+    fake->m_gravityMod = real->m_gravityMod;
     fake->m_hasGlow = real->m_hasGlow;
-    fake->m_gameVar0060 = real->m_gameVar0060;
     fake->m_yVelocity = real->m_yVelocity;
-    fake->m_lastGroundedYVelocity = real->m_lastGroundedYVelocity;
+    fake->m_groundYVelocity = real->m_groundYVelocity;
     fake->m_isGoingLeft = real->m_isGoingLeft;
-    fake->m_isHoldingRight = real->m_isHoldingRight;
-    fake->m_isHoldingLeft = real->m_isHoldingLeft;
-    fake->m_isHoldingUp = real->m_isHoldingUp;
-    fake->m_isHoldingDown = real->m_isHoldingDown;
     fake->m_unk322 = real->m_unk322;
     fake->m_unk328 = real->m_unk328;
     fake->m_unk32C = real->m_unk32C;
@@ -880,12 +868,10 @@ $modify(MyBGL, GJBaseGameLayer) {
     bool init() {
         if (!GJBaseGameLayer::init()) return false;
         
-        // Listen for setting changes - FIXED lambda syntax
         listenForSettingChanges<bool>("soft-toggle", [](bool value) { 
             g_softToggle = value; 
         });
 
-        // Listen for CBF soft toggle - FIXED lambda syntax  
         if (auto m = Loader::get()->getLoadedMod("syzzi.click_between_frames")) {
             g_cbfSoftToggle = m->getSettingValue<bool>("soft-toggle");
             listenForSettingChanges<bool>(
@@ -897,11 +883,9 @@ $modify(MyBGL, GJBaseGameLayer) {
         return true;
     }
     
-    // FIXED: Removed 'override' keyword since this isn't overriding a virtual function
     void update(float dt) {
         GJBaseGameLayer::update(dt);
         
-        // Your update logic here
         if (isFakePlayer(m_player1)) {
             // Handle fake player 1
         }
@@ -913,18 +897,13 @@ $modify(MyBGL, GJBaseGameLayer) {
 
 $modify(MyPL, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        // FIXED: PlayLayer::init takes 3 parameters in GD 2.2091
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
-        
-        // Your init logic here
-        
         return true;
     }
     
     void resetLevel() {
         PlayLayer::resetLevel();
         
-        // Your reset logic here
         if (isFakePlayer(m_player1)) {
             // Reset fake player 1
         }
@@ -934,13 +913,11 @@ $modify(MyPL, PlayLayer) {
     }
 };
 
-// Recursive node position saver - FIXED auto recursion issue
 void saveNodePositionsRecursive(CCNode* node, std::unordered_map<CCNode*, CCPoint>& states) {
     if (!node) return;
     
     states[node] = node->getPosition();
     
-    // Recurse through children
     if (auto children = node->getChildren()) {
         for (auto child : CCArrayExt<CCNode*>(children)) {
             saveNodePositionsRecursive(child, states);
@@ -948,14 +925,12 @@ void saveNodePositionsRecursive(CCNode* node, std::unordered_map<CCNode*, CCPoin
     }
 }
 
-// Timestamp comparator - FIXED syntax
 struct TimestampComparator {
     bool operator()(const auto& a, const auto& b) const {
         return a.m_timestamp < b.m_timestamp;
     }
 };
 
-// Mod lifecycle
 $on_mod(Loaded) {
     log::info("CBF Extrapolate loaded successfully!");
 }
